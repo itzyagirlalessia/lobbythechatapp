@@ -9,6 +9,7 @@ Keep entries to one line. Add yours at the top of today's date (create the date 
 
 ## 2026-11-30
 
+- **[Wilmer]** Profile popups can use the full window height, so long whole-card profiles fit without scrolling on Full HD screens.
 - **[Wilmer]** Profile Studio now uses nearly the full window height, so the live preview shows a whole profile card without scrolling.
 
 ## 2026-11-25
