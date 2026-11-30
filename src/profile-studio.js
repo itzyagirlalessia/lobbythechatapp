@@ -18,24 +18,25 @@ const cardStarterHtml = '<p>Welcome to my corner of Lobby.</p>';
 const cardStarterCss = '.banner {\n  height: 140px;\n  background: linear-gradient(135deg, var(--accent), #1b1030);\n}\n.avatar {\n  border-radius: 50%;\n  border-color: var(--accent);\n}\n.name { font-size: 1.6rem; letter-spacing: .02em; }\n.bio { font-style: italic; border-top: 2px dashed var(--accent); }\n.custom {\n  padding: 12px;\n  border: 1px solid var(--accent);\n  border-radius: 12px;\n}';
 // The card frame grows to its full content height so only the popup scrolls. This only stops runaway CSS (e.g. height:100vh).
 const cardMaxHeight = 1600;
-// Lobby's default look for a whole-card design. The member's CSS comes after it and can override any of it.
+// Lobby's default look for a whole-card design. The member's CSS comes after it and can override any of it:
+// the Appearance variants sit in :where() so they're no more specific than a member's plain `.card` or `.banner` rule.
 const cardCss = `html{overflow:hidden}.card{position:relative;overflow:hidden;background:var(--surface)}
-.card[data-finish=glow]{background:radial-gradient(ellipse at 5% 100%,color-mix(in srgb,var(--surface) 81%,var(--accent)),transparent 76%),var(--surface)}
-.card[data-finish=gradient]{background:linear-gradient(145deg,var(--surface) 32%,color-mix(in srgb,var(--surface) 76%,var(--accent)))}
+:where(.card[data-finish=glow]){background:radial-gradient(ellipse at 5% 100%,color-mix(in srgb,var(--surface) 81%,var(--accent)),transparent 76%),var(--surface)}
+:where(.card[data-finish=gradient]){background:linear-gradient(145deg,var(--surface) 32%,color-mix(in srgb,var(--surface) 76%,var(--accent)))}
 .banner{height:123px;overflow:hidden;background:linear-gradient(131deg,#1a0b3190,transparent 85%),var(--accent)}
-.card[data-banner=compact] .banner{height:80px}.card[data-banner=tall] .banner{height:168px}.card[data-banner=none] .banner{display:none}
+:where(.card[data-banner=compact]) .banner{height:80px}:where(.card[data-banner=tall]) .banner{height:168px}:where(.card[data-banner=none]) .banner{display:none}
 .banner img{display:block;width:100%;height:100%;object-fit:cover}
-.card[data-position=top] .banner img{object-position:top}.card[data-position=bottom] .banner img{object-position:bottom}
+:where(.card[data-position=top]) .banner img{object-position:top}:where(.card[data-position=bottom]) .banner img{object-position:bottom}
 .avatar{position:relative;box-sizing:border-box;display:grid;place-items:center;width:65px;height:65px;margin:-32px 15px 0;overflow:hidden;border:3px solid var(--surface);border-radius:20px;background:var(--accent);color:#fff;font-size:20px;font-weight:700}
-.card[data-banner=none] .avatar{margin-top:15px}.card[data-avatar=circle] .avatar{border-radius:50%}.card[data-avatar=square] .avatar{border-radius:4px}
+:where(.card[data-banner=none]) .avatar{margin-top:15px}:where(.card[data-avatar=circle]) .avatar{border-radius:50%}:where(.card[data-avatar=square]) .avatar{border-radius:4px}
 .avatar img{width:100%;height:100%;object-fit:cover}
-.card[data-layout=center] .avatar{margin-inline:auto}.card[data-layout=center] .body{text-align:center}
+:where(.card[data-layout=center]) .avatar{margin-inline:auto}:where(.card[data-layout=center]) .body{text-align:center}
 .body{padding:7px 15px 14px}
 .name{margin:0;font-size:1.375rem;line-height:1.2}
 .username{margin:3px 0 0;opacity:.72;font-size:.8125rem}
 .status{margin:9px 0 0;padding:7px 9px;border-left:2px solid var(--accent);border-radius:4px 7px 7px 4px;background:color-mix(in srgb,var(--surface) 85%,var(--ink))}
 .bio{margin:9px 0 0;padding-top:9px;border-top:1px solid color-mix(in srgb,var(--ink) 20%,transparent);font-size:.8125rem}
-.card[data-font=serif] :is(.name,.bio){font-family:Georgia,serif}.card[data-font=mono] :is(.name,.bio){font-family:ui-monospace,Consolas,monospace}
+:where(.card[data-font=serif]) :is(.name,.bio){font-family:Georgia,serif}:where(.card[data-font=mono]) :is(.name,.bio){font-family:ui-monospace,Consolas,monospace}
 .details{display:grid;gap:6px;margin:9px 0 0}.details dt{opacity:.72;font-size:.6875rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase}.details dd{margin:0}
 .activity{display:grid;gap:6px;margin-top:10px}.activity small{display:block;opacity:.72;font-size:.75rem}
 .custom{margin-top:12px}.custom:empty{display:none}`;
@@ -123,13 +124,16 @@ function cardMarkup(doc, profile, design) {
   card.dataset.online = String(Boolean(profile.online));
   const banner = make('div', 'banner');
   const picture = make('div', 'avatar', (profile.name || '?').trim().charAt(0).toUpperCase());
-  for (const [node, source] of [[banner, profile.banner], [picture, profile.avatar]]) {
+  // The pictures are also exposed as --banner-image and --avatar-image on .card, so member CSS can use them as a
+  // background anywhere in the card (e.g. `.card { background: var(--banner-image) center / cover; }`).
+  for (const [node, source, variable] of [[banner, profile.banner, '--banner-image'], [picture, profile.avatar, '--avatar-image']]) {
     void pictureUrl(source).then(url => {
       if (!url || !node.isConnected) return;
       const image = make('img');
       image.alt = '';
       image.src = url;
       node.replaceChildren(image);
+      card.style.setProperty(variable, `url("${url}")`);
     });
   }
   const body = make('div', 'body');
@@ -280,7 +284,7 @@ export const codeFields = `<fieldset class="profile-section studio-code"><legend
   <label class="profile-share"><input type="checkbox" data-design="customEnabled"><span><strong>Use my HTML / CSS</strong></span></label>
   <label class="field">What it styles<select data-design="customScope">${profileScopes.map(([key, label]) => `<option value="${key}">${label}</option>`).join('')}</select></label>
   <p data-scope-hint="section">Your HTML appears in its own box inside your profile card, and your CSS styles that box. Write HTML for content, then switch to CSS to style it. Common text and layout tags are supported.</p>
-  <p data-scope-hint="card" hidden>Your CSS styles the whole card. Lobby draws it with these classes: <code>.card</code> <code>.banner</code> <code>.avatar</code> <code>.body</code> <code>.name</code> <code>.username</code> <code>.status</code> <code>.bio</code> <code>.details</code> <code>.activity</code>, and <code>.custom</code> holds your HTML. Your real name, badges and buttons always show below the card.</p>
+  <p data-scope-hint="card" hidden>Your CSS styles the whole card. Lobby draws it with these classes: <code>.card</code> <code>.banner</code> <code>.avatar</code> <code>.body</code> <code>.name</code> <code>.username</code> <code>.status</code> <code>.bio</code> <code>.details</code> <code>.activity</code>, and <code>.custom</code> holds your HTML. Use your pictures as a background anywhere with <code>var(--banner-image)</code> and <code>var(--avatar-image)</code>, e.g. <code>.card { background: var(--banner-image) center / cover; }</code>. Your real name, badges and buttons always show below the card.</p>
   <div class="studio-tabs studio-code-switch" role="group" aria-label="Code to edit">
     <button type="button" data-code-view="html" aria-pressed="true">HTML</button>
     <button type="button" data-code-view="css" aria-pressed="false">CSS</button>
