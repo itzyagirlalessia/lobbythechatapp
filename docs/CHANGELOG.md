@@ -7,6 +7,10 @@ Newest first. Each entry is tagged with who made it:
 
 Keep entries to one line. Add yours at the top of today's date (create the date heading if needed).
 
+## 2026-11-30
+
+- **[Wilmer]** Profile Studio now uses nearly the full window height, so the live preview shows a whole profile card without scrolling.
+
 ## 2026-11-25
 
 - **[Wilmer]** Whole-card profile designs now grow to their full height (also when a section is opened), so the profile popup has a single scrollbar.

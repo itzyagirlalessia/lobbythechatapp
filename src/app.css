@@ -548,7 +548,8 @@ dialog::backdrop { background: #15101cb5; backdrop-filter: blur(2px); }
 .member-card-trust .member-popup-meta { margin-top: 4px; }
 .studio-code [data-scope-hint] { color: var(--muted); font-size: .875rem; }
 .studio-code [data-scope-hint] code { font-size: .8125rem; }
-#dialog:has(.profile-studio) { width: min(860px, calc(100vw - 24px)); }
+/* Profile Studio uses nearly the full window height so the live preview can show a whole profile card. */
+#dialog:has(.profile-studio) { width: min(860px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); }
 #dialog:has(.profile-studio) .dialog-form > .dialog-actions {
   position: sticky;
   bottom: -18px;
@@ -560,7 +561,7 @@ dialog::backdrop { background: #15101cb5; backdrop-filter: blur(2px); }
 .profile-studio { display: grid; grid-template-columns: minmax(220px, .8fr) minmax(0, 1.2fr); align-items: start; gap: 20px; }
 .studio-preview { position: sticky; top: 0; display: grid; gap: 8px; min-width: 0; }
 .studio-preview-label { color: var(--muted); font-size: .875rem; font-weight: 600; }
-.studio-card { width: 100%; min-width: 0; max-height: min(56dvh, 480px); overflow: auto; border: 1px solid var(--design-border); border-radius: 14px; }
+.studio-card { width: 100%; min-width: 0; max-height: calc(100dvh - 190px); overflow: auto; border: 1px solid var(--design-border); border-radius: 14px; }
 .studio-card .member-popup-details { padding-bottom: 10px; }
 #dialog-body .studio-card .member-popup-username { color: var(--muted); font-size: .8125rem; }
 #dialog-body .studio-card .member-bio { color: var(--ink); font-size: .875rem; }
@@ -753,6 +754,12 @@ kbd { padding: 2px 5px; border: 1px solid #5e4a6e; border-radius: 4px; backgroun
   .sidebar-backdrop { position: fixed; z-index: 4; inset: 0; border: 0; background: #120d1e9a; }
   .mobile-only { display: grid; margin-left: -6px; }
   .main { margin: 0; }
+}
+@media (min-width: 621px) and (max-height: 820px) {
+  #dialog:has(.profile-studio) { padding-block: 12px; }
+  #dialog:has(.profile-studio) .dialog-form > .dialog-actions { bottom: -12px; }
+  .studio-preview-label { display: none; }
+  .studio-card { max-height: calc(100dvh - 145px); }
 }
 @media (max-width: 620px) {
   .profile-studio { grid-template-columns: 1fr; gap: 11px; }
