@@ -9,6 +9,7 @@ Keep entries to one line. Add yours at the top of today's date (create the date 
 
 ## 2026-11-30
 
+- **[Wilmer]** Whole-card CSS can use the banner and avatar pictures as backgrounds anywhere (`var(--banner-image)`, `var(--avatar-image)`), and member CSS now always overrides Lobby's default card look.
 - **[Wilmer]** Profile popups can use the full window height, so long whole-card profiles fit without scrolling on Full HD screens.
 - **[Wilmer]** Profile Studio now uses nearly the full window height, so the live preview shows a whole profile card without scrolling.
 
