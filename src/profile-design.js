@@ -12,7 +12,7 @@ export const profileChoices = {
 export const profileDesignDefaults = { accent: '#bb9ae5', surface: '#251e32', customHeight: 144 };
 // 'section': custom HTML/CSS in its own box inside the card. 'card': the whole card is drawn in the sandbox and the CSS styles all of it.
 export const profileScopes = [['section', 'Custom section only'], ['card', 'Whole profile card']];
-export const profileCodeLimit = 6000;
+export const profileCodeLimit = 10_000;
 
 export function normalizeProfileDesign(value) {
   const design = {};

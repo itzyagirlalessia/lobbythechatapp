@@ -441,6 +441,9 @@ const savedDraft = (await request('/api/profile', { ...profile, design: { ...sty
 assert.equal(savedDraft.html, html);
 assert.deepEqual(await request(profileCodePath, null, host.access), { code: null });
 assert.equal(savedDraft.customScope, 'section');
+const longCss = '.card{color:#fff}'.padEnd(10_005, ' ');
+const longDesign = (await request('/api/profile', { ...profile, design: { ...style, css: longCss } }, null, 200, plainBlair)).profile.design;
+assert.equal(longDesign.css.length, 10_000);
 const cardOnlyCss = (await request('/api/profile', { ...profile, design: { ...style, customScope: 'card', html: '' } }, null, 200, plainBlair)).profile.design;
 assert.equal(cardOnlyCss.customScope, 'card');
 assert.equal((await request(roomPath, null, host.access)).members.find(person => person.id === blair.memberId).design.customScope, 'card');
